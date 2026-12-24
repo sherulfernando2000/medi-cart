@@ -3,25 +3,22 @@ name: CI
 on:
   push:
     branches:
-      -main
-      -"feature/**"
+      - main
+      - "feature/**"
   pull_request:
     branches:
-      -main
+      - main
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-lastest
+    runs-on: ubuntu-latest
 
     steps:
-      - name: chekout repository
-        uses: actions/ checkout@v4
-        with:
-          node-version: "22.19"
-          cache: npm
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Set up Node.jobs
-        uses: actions/ setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: "22.19"
           cache: npm
@@ -33,4 +30,4 @@ jobs:
         run: npm test
 
       - name: Build application
-        run: npm run build    
+        run: npm run build
