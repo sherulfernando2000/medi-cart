@@ -2934,3 +2934,122 @@ td small {
     scroll-behavior: auto !important;
   }
 }
+
+/* Blue Medicart theme */
+:root {
+  --teal: #1769aa;
+  --ink: #17324d;
+  --muted: #647b91;
+  --border: #dfe9f2;
+}
+
+body {
+  background: #f4f8fc;
+  color: #243b53;
+}
+
+.brand {
+  color: #17324d;
+}
+
+.brand-icon,
+.primary {
+  background: #1769aa;
+}
+
+.brand-period,
+.heading-dot,
+.text-link:hover,
+.sidebar nav > a.active,
+.doctor-list > a:hover strong {
+  color: #1769aa;
+}
+
+.sidebar nav > a.active {
+  background: #e5f1fb;
+}
+
+.sidebar nav > a.active:before {
+  background: #1769aa;
+}
+
+.nav-count {
+  background: #d8ebfa;
+  color: #1769aa;
+}
+
+.primary {
+  border-color: #125c96;
+  box-shadow: 0 2px 3px #1769aa1a;
+}
+
+.primary:hover {
+  background: #12558b;
+}
+
+.care-note {
+  border-color: #d5e6f4;
+  background: linear-gradient(140deg, #edf6fd, #f7fbff);
+}
+
+.care-note-icon {
+  background: #e0effb;
+  border-color: #d0e5f5;
+  color: #1769aa;
+}
+
+.care-note button {
+  color: #1769aa;
+}
+
+.icon-button:hover {
+  background: #eaf4fc;
+  color: #1769aa;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #1769aa;
+  box-shadow: 0 0 0 3px #1769aa18;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-color: #4d9bd1;
+}
+
+.teal {
+  color: #1769aa;
+  background: #e5f1fb;
+}
+
+.day-card {
+  background: linear-gradient(145deg, #eaf5fd, #f5faff);
+  border-color: #d5e8f6;
+}
+
+.day-card h2 {
+  color: #244f73;
+}
+
+.sun-icon {
+  background: #ddecfa;
+  color: #1769aa;
+}
+
+.progress-track > span,
+.teal-dot {
+  background: #3d8ec4;
+}
+
+.tab-row button.active {
+  color: #1769aa;
+}
+
+.tab-row button.active:after {
+  background: #1769aa;
+}
