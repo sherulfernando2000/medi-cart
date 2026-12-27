@@ -115,6 +115,7 @@ function createApp(db) {
         await db.query(`UPDATE ${table} SET ${columns.map((column, i) => `${column} = $${i + 1}`).join(", ")} WHERE id = $${values.length}`, values);
       } else {
         values.unshift(id);
+        columns.unshift("id");
         columns.push("created_at");
         values.push(new Date().toISOString());
         await db.query(`INSERT INTO ${table} (${columns.join(", ")}) VALUES (${values.map((_, i) => `$${i + 1}`).join(", ")})`, values);
