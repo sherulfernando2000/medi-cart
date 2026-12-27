@@ -1,17 +1,17 @@
 # Medicart
 
-A local medical center staff workspace with a React + TypeScript interface, Express API, and persistent SQLite database. Includes an overview dashboard, patient and doctor management, 30-minute appointment scheduling, and medical center settings. All seed records are fictional.
+A local medical center staff workspace with a React + TypeScript interface, Express API, and persistent PostgreSQL database. Includes an overview dashboard, patient and doctor management, 30-minute appointment scheduling, and medical center settings. All seed records are fictional.
 
 ## Requirements and setup
 
-Use **Node.js 22.19 or newer** (the server uses the built-in `node:sqlite` API) and npm.
+Use **Node.js 22.19 or newer**, PostgreSQL and npm.
 
 ```powershell
 npm ci
 Copy-Item .env.example .env
 ```
 
-Edit `.env`, set `STAFF_EMAIL` and a unique `STAFF_PASSWORD` of at least 12 characters, then initialize the database and staff account:
+Edit `.env`, set `DATABASE_URL`, `STAFF_EMAIL` and a unique `STAFF_PASSWORD` of at least 12 characters, then initialize the database and staff account:
 
 ```powershell
 npm run seed
@@ -39,13 +39,14 @@ Run `npm run build` before `npm start`. The existing root `app.js`, `app.test.js
 | Variable          | Purpose                                                                                                            |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `PORT`            | API and production local server port, default `3001`. If changed, update Vite's proxy target in `vite.config.mts`. |
-| `DATABASE_PATH`   | SQLite file, default `./data/medicart.sqlite`. Its parent directory is created automatically.                      |
+| `DATABASE_URL`    | PostgreSQL connection string used by the API and seed command.                                                       |
+| `TEST_DATABASE_URL` | PostgreSQL connection string used by automated tests.                                                             |
 | `CENTER_TIMEZONE` | Initial IANA medical center timezone, default `Asia/Colombo`. After initialization, change it in Settings.         |
 | `STAFF_EMAIL`     | Account created or updated by the explicit seed command.                                                           |
 | `STAFF_PASSWORD`  | Seed command password; at least 12 characters, stored only as a salted scrypt hash.                                |
 | `COOKIE_SECURE`   | Default `false` for local HTTP. Set `true` for HTTPS.                                                              |
 
-`.env`, database files, and local runtime data are ignored by Git. Keep the database on a local disk; SQLite WAL is not intended for network filesystems. Back up the database consistently with SQLite-aware backup tooling, including WAL state; do not copy only an actively changing `.sqlite` file.
+`.env` and local runtime data are ignored by Git. Never commit database passwords or patient data.
 
 ## Architecture
 
@@ -53,7 +54,7 @@ Run `npm run build` before `npm start`. The existing root `app.js`, `app.test.js
 - `src/features/`: dashboard, patients, doctors, appointments, and settings. Feature-specific table definitions, fields, filtering, and profiles live with their feature.
 - `src/shared/`: reusable record workflow, accessible native dialog, fields, tables, pagination, avatars, status badges, typed records, API client, timezone/date helpers, and CSV export.
 - `server/domain.cjs`: server-side Zod schemas, timezone handling, and appointment rules independent of HTTP.
-- `server/database.cjs`: SQLite schema, constraints, relationships, and data access.
+- `server/database.cjs`: PostgreSQL schema, constraints, relationships, and data access.
 - `server/auth.cjs`: password hashing and token hashing.
 - `server/app.cjs`: protected HTTP routes, error boundary, session authentication, login rate limiting, security headers, and origin checks.
 - `server/tests/`: isolated in-memory SQLite integration tests with real HTTP middleware and business rules.
@@ -68,7 +69,7 @@ The client loads a bounded local-center workspace dataset in one protected boots
 - Visits last **30 minutes**. Overlap checks account for partial overlaps and exclude cancelled visits. Back-to-back appointments are allowed; different doctors may see patients at the same time.
 - New appointments must be Scheduled or Confirmed, strictly in the future, within both center and doctor availability, and linked to an unarchived patient and active doctor. Future visits cannot be marked Completed. Existing historical visits can be annotated or cancelled without moving their saved slot.
 - Edit an appointment to reschedule or change its status. Cancellation preserves the record and frees the slot. Permanent deletion is a separate confirmed action available only for cancelled appointments.
-- Foreign keys prevent dangling patient/doctor references. SQLite constraints also enforce allowed statuses, required columns, and nonnegative fees. Request validation returns consistent `{error, fields?}` responses.
+- Foreign keys prevent dangling patient/doctor references. PostgreSQL constraints and triggers also enforce allowed statuses, required columns, nonnegative fees and appointment overlap rules. Request validation returns consistent `{error, fields?}` responses.
 - All appointment dates/times are **medical-center wall-clock values**, using the persisted IANA timezone for comparisons and dashboard calculations. Settings changes affect new/rescheduled visits; existing visits retain their saved wall-clock values. Timezone changes should be coordinated with staff. This version does not disambiguate repeated or nonexistent wall times during daylight-saving transitions; the default `Asia/Colombo` has no DST.
 - Search is available in each list; the top search finds patients. Export downloads the current filtered list as CSV, with spreadsheet formula escaping. Exports contain personal information if real data is entered; handle them appropriately.
 
