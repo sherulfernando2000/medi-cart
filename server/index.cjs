@@ -3,7 +3,7 @@ const { createApp } = require("./app.cjs");
 const db = openDatabase();
 const server = createApp(db).listen(
   Number(process.env.PORT || 3001),
-  "127.0.0.1",
+    process.env.HOST || "0.0.0.0",
   () =>
     console.log(
       `Medicart API running at http://127.0.0.1:${process.env.PORT || 3001}`,

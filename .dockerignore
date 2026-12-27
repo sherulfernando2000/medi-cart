@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.github
+.env
+data
+coverage
+*.sqlite
+*.tsbuildinfo
+README.md
+Dockerfile
