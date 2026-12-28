@@ -16,9 +16,25 @@ function createApp(db) {
     `medicart_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}${process.env.COOKIE_SECURE === "true" ? "; Secure" : ""}`;
 
   app.disable("x-powered-by");
-  app.use(helmet({ contentSecurityPolicy: { directives: {
-    "img-src": ["'self'", "data:"], "script-src": ["'self'"], "style-src": ["'self'", "'unsafe-inline'"],
-  } } }));
+ app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        "default-src": ["'self'"],
+        "base-uri": ["'self'"],
+        "font-src": ["'self'", "https:", "data:"],
+        "form-action": ["'self'"],
+        "frame-ancestors": ["'self'"],
+        "img-src": ["'self'", "data:"],
+        "object-src": ["'none'"],
+        "script-src": ["'self'"],
+        "script-src-attr": ["'none'"],
+        "style-src": ["'self'", "'unsafe-inline'"],
+      },
+    },
+  }),
+);
   app.use(express.json({ limit: "32kb" }));
   app.use("/api", (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
   app.use("/api", (req, _res, next) => {
