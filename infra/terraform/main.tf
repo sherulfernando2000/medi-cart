@@ -119,7 +119,10 @@ resource "aws_instance" "app" {
     mkdir -p /opt/medicart
     cat > /opt/medicart/database.env <<ENV
     DATABASE_URL=postgresql://${var.db_username}:${var.db_password}@${aws_db_instance.postgres.address}:5432/${var.db_name}
+    DATABASE_SSL=true
     ENV
+    
+    chown ubuntu:ubuntu /opt/medicart/database.env
     chmod 600 /opt/medicart/database.env
   EOF
 
