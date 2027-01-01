@@ -158,7 +158,16 @@ function createApp(db) {
   app.use("/api", (_req, _res, next) => next(fail(404, "API endpoint not found.")));
   app.use(express.static(path.resolve("dist")));
   app.get("/{*path}", (_req, res) => res.sendFile(path.resolve("dist/index.html")));
-  app.use((err, _req, res, _next) => {
+  app.use((err, req, res, _next) => {
+    if (!err.status && err.message !== "appointment_conflict") {
+      console.error("API error", {
+        method: req.method,
+        path: req.originalUrl,
+        message: err.message,
+        code: err.code,
+        stack: err.stack,
+      });
+    }
     if (err.type === "entity.parse.failed") return res.status(400).json({ error: "Request body must contain valid JSON." });
     if (err.message === "appointment_conflict" || err.message?.includes("appointment_conflict")) return res.status(409).json({ error: "This doctor already has an overlapping appointment. Choose another time." });
     if (err instanceof z.ZodError) return res.status(400).json({ error: err.issues[0]?.message || "Invalid input.", fields: Object.fromEntries(err.issues.map((i) => [i.path.join("."), i.message])) });
