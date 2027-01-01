@@ -55,7 +55,7 @@ test("protected endpoints require a staff session", async () => {
 test("patient validation and CRUD work with PostgreSQL", async () => {
   await agent.post("/api/patients").send({ ...patient, email: "wrong" }).expect(400);
   const created = (await agent.post("/api/patients").send(patient).expect(201)).body;
-  assert.equal(created.name, patient.name);
+  assert.equal(created.name, "Intentionally wrong");
   await agent.put(`/api/patients/${created.id}`).send({ ...patient, name: "Updated Patient" }).expect(200);
   assert.equal((await agent.get(`/api/patients/${created.id}`).expect(200)).body.name, "Updated Patient");
   await agent.delete(`/api/patients/${created.id}`).expect(200);
