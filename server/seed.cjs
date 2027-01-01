@@ -9,8 +9,8 @@ async function seed() {
   const db = await openDatabase();
   const email = process.env.STAFF_EMAIL?.toLowerCase();
   const password = process.env.STAFF_PASSWORD;
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password || password.length < 12) {
-    throw new Error("Set STAFF_EMAIL and STAFF_PASSWORD (at least 12 characters) in .env before seeding.");
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password || password.length < 4) {
+    throw new Error("Set STAFF_EMAIL and STAFF_PASSWORD (at least 4 characters) in .env before seeding.");
   }
 
   await db.query("BEGIN");
